@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pinoy Secret Market</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+  <h1>Pinoy Secret Market</h1>
+
+  <div class="snack-container">
+
+    <div class="snack">
+      <h2>PANCIT CANTON CRACK</h2>
+      <img src="image1.png" alt="Pancit Canton Crack">
+      <form class="snack-form" data-snack="Pancit Canton Crack" data-price="15">
+        <label>Price: ₱15 each</label>
+        <input type="hidden" name="price" value="15">
+        <label>Cash (₱):</label>
+        <input type="number" name="cash" step="0.01" required>
+        <label>Quantity:</label>
+        <input type="number" name="quantity" min="1" required>
+        <button type="submit">Buy</button>
+      </form>
+    </div>
+
+    <div class="snack">
+      <h2>BAZOOKA</h2>
+      <img src="image2.png" alt="Bazooka">
+      <form class="snack-form" data-snack="Bazooka" data-price="5">
+        <label>Price: ₱5 each</label>
+        <input type="hidden" name="price" value="5">
+        <label>Cash (₱):</label>
+        <input type="number" name="cash" step="0.01" required>
+        <label>Quantity:</label>
+        <input type="number" name="quantity" min="1" required>
+        <button type="submit">Buy</button>
+      </form>
+    </div>
+
+    <div class="snack">
+      <h2>KORNETS</h2>
+      <img src="image3.png" alt="Kornets">
+      <form class="snack-form" data-snack="Kornets" data-price="10">
+        <label>Price: ₱10 each</label>
+        <input type="hidden" name="price" value="10">
+        <label>Cash (₱):</label>
+        <input type="number" name="cash" step="0.01" required>
+        <label>Quantity:</label>
+        <input type="number" name="quantity" min="1" required>
+        <button type="submit">Buy</button>
+      </form>
+    </div>
+
+  </div>
+
+  <script>
+    document.querySelectorAll('.snack-form').forEach(form => {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const snack = form.dataset.snack;
+        const cash = form.querySelector('input[name="cash"]').value;
+        const quantity = form.querySelector('input[name="quantity"]').value;
+
+        try {
+          const res = await fetch('api.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ snack, cash, quantity })
+          });
+
+          const data = await res.json();
+
+          if (data.success) {
+            Swal.fire({
+              icon: 'success',
+              title: 'Success!',
+              text: `You bought ${quantity} ${snack}(s).\nChange: ₱${data.change.toFixed(2)}`,
+              background: '#222',
+              color: '#fff',
+              confirmButtonColor: '#ffcc00'
+            });
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: 'Oops...',
+              text: data.message,
+              background: '#222',
+              color: '#fff',
+              confirmButtonColor: '#ffcc00'
+            });
+          }
+
+        } catch (error) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Server Error',
+            text: 'Could not connect to the server. Please try again later.',
+            background: '#222',
+            color: '#fff',
+            confirmButtonColor: '#ffcc00'
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
